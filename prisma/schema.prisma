@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String?
+  rating    Int?     @default(1200)
+  createdAt DateTime @default(now())
+
+  tournamentPlayers TournamentPlayer[]
+  matchesAsPlayer1  Match[] @relation("player1")
+  matchesAsPlayer2  Match[] @relation("player2")
+  matchesWon        Match[] @relation("winner")
+}
+
+model Tournament {
+  id           Int      @id @default(autoincrement())
+  name         String
+  date         DateTime @default(now())
+  status       String   @default("upcoming") // upcoming | ongoing | completed
+  currentRound Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  players TournamentPlayer[]
+  matches Match[]
+}
+
+model TournamentPlayer {
+  id           Int    @id @default(autoincrement())
+  tournamentId Int
+  playerId     Int
+  points       Float  @default(0)
+  wins         Int    @default(0)
+  losses       Int    @default(0)
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  player     Player     @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([tournamentId, playerId])
+}
+
+model Match {
+  id           Int      @id @default(autoincrement())
+  tournamentId Int
+  round        Int
+  player1Id    Int
+  player2Id    Int?
+  winnerId     Int?
+  playedAt     DateTime @default(now())
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  player1    Player     @relation("player1", fields: [player1Id], references: [id])
+  player2    Player?    @relation("player2", fields: [player2Id], references: [id])
+  winner     Player?    @relation("winner", fields: [winnerId], references: [id])
+}

@@ -1,0 +1,9 @@
+{
+	"compilerOptions": {
+		"moduleResolution": "bundler",
+		"target": "esnext",
+		"module": "esnext",
+		"checkJs": true,
+		"allowJs": true
+	}
+}
